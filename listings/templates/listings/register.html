@@ -1,3 +1,4 @@
+```html
 {% extends 'listings/base.html' %}
 
 {% block title %}Register | NayaGhar{% endblock %}
@@ -5,7 +6,6 @@
 {% block content %}
 
 <section class="auth-container">
-
     <div class="auth-card">
 
         <h1>Create Your Account</h1>
@@ -13,6 +13,12 @@
 
         {% if error %}
             <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
         {% endif %}
 
         <form method="POST" class="auth-form">
@@ -46,14 +52,34 @@
             >
 
             <label for="role">I want to</label>
-
             <select name="role" id="role" required>
                 <option value="TENANT">Find a Home</option>
                 <option value="OWNER">List My Property</option>
             </select>
 
             <button type="submit">Create Account</button>
+        </form>
 
+        <hr>
+
+        <h2>Already started registration?</h2>
+        <p class="auth-subtitle">
+            Didn't complete email verification? Enter your email to continue.
+        </p>
+
+        <form method="POST" action="{% url 'recover_pending_registration' %}" class="auth-form">
+            {% csrf_token %}
+
+            <label for="recovery_email">Email Address</label>
+            <input
+                type="email"
+                id="recovery_email"
+                name="email"
+                placeholder="Enter your registered email"
+                required
+            >
+
+            <button type="submit">Continue Registration</button>
         </form>
 
         <p class="auth-footer">
@@ -62,7 +88,7 @@
         </p>
 
     </div>
-
 </section>
 
 {% endblock %}
+```
