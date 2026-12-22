@@ -1,0 +1,85 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}{{ property.name }} | NayaGhar{% endblock %}
+
+{% block content %}
+
+<section class="container properties-section">
+    <h1>Find Your Perfect Home</h1>
+    <p>Explore affordable PGs, Hostels, Rooms and Flats </p>
+
+    <form method='GET' class="search-form">
+        <input type="text" name="locality" placeholder="Enter locality" value="{{request.GET.locality}}">
+
+        <select name="property_type">
+            <option value="">All Property Types</option>
+            <option value="PG" {% if request.GET.property_type == "PG" %}selected{% endif %}>PG</option>
+            <option value="HOSTEL" {% if request.GET.property_type == "HOSTEL" %}selected{% endif %}>Hostel</option>
+            <option value="ROOM" {% if request.GET.property_type == "ROOM" %}selected{% endif %}>Room</option>
+            <option value="FLAT" {% if request.GET.property_type == "FLAT" %}selected{% endif %}>Flat</option>
+        </select>
+
+        <input type="number" name="max_rent" placeholder="Maximum rent" min="1" value="{{ request.GET.max_rent }}">
+
+        <select name="gender_preference">
+            <option value="">Any Gender</option>
+            <option value="BOYS" {% if request.GET.gender_preference == "BOYS" %}selected{% endif %}>
+                Boys
+            </option>
+            <option value="GIRLS" {% if request.GET.gender_preference == "GIRLS" %}selected{% endif %}>
+                Girls
+            </option>
+            <option value="ANY" {% if request.GET.gender_preference == "ANY" %}selected{% endif %}>
+                Any
+            </option>
+        </select>
+        <button type="submit">Search Properties</button>
+
+    </form>
+
+    <div class="property-grid">
+
+        {% for property in properties %}
+
+        <div class="property-card">
+
+            {% if property.image %}
+            <img src="{{ property.image.url }}" alt="{{ property.name }}">
+            {% else %}
+            <div class="property-no-image">No Image Available</div>
+            {% endif %}
+
+            <div class="property-card-content">
+
+                <span class="property-type">
+                    {{ property.get_property_type_display }}
+                </span>
+
+                <h3>{{ property.name }}</h3>
+
+                <p>{{ property.locality }}, Pune</p>
+
+                <h3>₹{{ property.rent }} / month</h3>
+                <p class="property-availability">
+                    {{ property.available_beds }} Beds Available
+                </p>
+
+                <a href="{% url 'property_detail' property.id %}">
+                    View Details →
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p>No properties found. Try changing your filters.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

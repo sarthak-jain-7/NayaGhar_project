@@ -1,0 +1,120 @@
+
+{% extends 'listings/base.html' %}
+
+{% block title %}Find Your Home | NayaGhar{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container">
+        <span class="hero-tag">WELCOME TO NAYAGHAR</span>
+        <h1>Find Your Perfect Home</h1>
+        <p>Explore affordable PGs, Hostels, Rooms and Flats in Pune.</p>
+
+        <form method="GET" action="{% url 'home' %}" class="search-form">
+            <input
+                type="text"
+                name="locality"
+                placeholder="Enter locality, e.g. Hinjewadi"
+                value="{{ request.GET.locality|default:'' }}"
+            >
+
+            <select name="property_type">
+                <option value="">All Property Types</option>
+                <option value="PG" {% if request.GET.property_type == 'PG' %}selected{% endif %}>PG</option>
+                <option value="HOSTEL" {% if request.GET.property_type == 'HOSTEL' %}selected{% endif %}>Hostel</option>
+                <option value="ROOM" {% if request.GET.property_type == 'ROOM' %}selected{% endif %}>Room</option>
+                <option value="FLAT" {% if request.GET.property_type == 'FLAT' %}selected{% endif %}>Flat</option>
+            </select>
+
+            <input
+                type="number"
+                name="max_rent"
+                placeholder="Maximum monthly rent"
+                min="1"
+                value="{{ request.GET.max_rent|default:'' }}"
+            >
+
+            <select name="gender_preference">
+                <option value="">All Gender Preferences</option>
+                <option value="BOYS" {% if request.GET.gender_preference == 'BOYS' %}selected{% endif %}>Boys</option>
+                <option value="GIRLS" {% if request.GET.gender_preference == 'GIRLS' %}selected{% endif %}>Girls</option>
+                <option value="ANY" {% if request.GET.gender_preference == 'ANY' %}selected{% endif %}>Any</option>
+            </select>
+
+            <button type="submit">Search Properties</button>
+            <a href="{% url 'home' %}" class="clear-filter">Clear Filters</a>
+        </form>
+    </div>
+</section>
+
+<section class="container properties-section" id="properties">
+    <div class="section-heading">
+        <div>
+            <h2>Available Properties</h2>
+            <p>Explore places that fit your budget and lifestyle.</p>
+        </div>
+    </div>
+
+    <div class="property-grid">
+        {% for property in properties %}
+            <article class="property-card">
+                {% if property.image %}
+                    <img
+                        src="{{ property.image.url }}"
+                        alt="{{ property.name }}"
+                        class="property-image"
+                    >
+                {% else %}
+                    <div class="no-image">Image coming soon</div>
+                {% endif %}
+
+                <div class="property-card-content">
+                    <span class="property-type">
+                        {{ property.get_property_type_display }}
+                    </span>
+
+                    <h3>{{ property.name }}</h3>
+
+                    <p class="property-location">
+                        {{ property.locality }}, Pune
+                    </p>
+
+                    <div class="property-price">
+                        ₹{{ property.rent }} <span>/ month</span>
+                    </div>
+
+                    <div class="property-info">
+                        <span>{{ property.available_beds }} Beds Available</span>
+                        <span>
+                            {% if property.food_available %}
+                                Food Available
+                            {% else %}
+                                Food Not Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p class="property-description">
+                        {{ property.description|truncatewords:18 }}
+                    </p>
+
+                    <a
+                        href="{% url 'property_detail' property.id %}"
+                        class="details-btn"
+                    >
+                        View Details
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-message">
+                <h3>No properties found</h3>
+                <p>Try changing your search filters.</p>
+                <a href="{% url 'home' %}" class="details-btn">View All Properties</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

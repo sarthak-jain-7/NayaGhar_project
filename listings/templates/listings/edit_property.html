@@ -1,0 +1,137 @@
+```django
+{% extends 'listings/base.html' %}
+
+{% block title %}Edit Property | NayaGhar{% endblock %}
+
+{% block content %}
+
+<section class="property-form-section">
+    <div class="property-form-card">
+
+        <h1>Edit Property</h1>
+        <p>Update your property details below.</p>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="property-form">
+
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="name">Property Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ property.name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="property_type">Property Type</label>
+                <select id="property_type" name="property_type" required>
+                    <option value="PG" {% if property.property_type == 'PG' %}selected{% endif %}>PG</option>
+                    <option value="HOSTEL" {% if property.property_type == 'HOSTEL' %}selected{% endif %}>Hostel</option>
+                    <option value="ROOM" {% if property.property_type == 'ROOM' %}selected{% endif %}>Room</option>
+                    <option value="FLAT" {% if property.property_type == 'FLAT' %}selected{% endif %}>Flat</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="locality">Locality</label>
+                <input
+                    type="text"
+                    id="locality"
+                    name="locality"
+                    value="{{ property.locality }}"
+                    placeholder="e.g. Wakad, Hinjewadi"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="rent">Monthly Rent (₹)</label>
+                <input
+                    type="number"
+                    id="rent"
+                    name="rent"
+                    value="{{ property.rent }}"
+                    min="1"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="gender_preference">Gender Preference</label>
+                <select id="gender_preference" name="gender_preference" required>
+                    <option value="BOYS" {% if property.gender_preference == 'BOYS' %}selected{% endif %}>Boys</option>
+                    <option value="GIRLS" {% if property.gender_preference == 'GIRLS' %}selected{% endif %}>Girls</option>
+                    <option value="ANY" {% if property.gender_preference == 'ANY' %}selected{% endif %}>Any</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="food_available">Food Available</label>
+                <select id="food_available" name="food_available" required>
+                    <option value="yes" {% if property.food_available %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if not property.food_available %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="available_beds">Available Beds</label>
+                <input
+                    type="number"
+                    id="available_beds"
+                    name="available_beds"
+                    value="{{ property.available_beds }}"
+                    min="1"
+                    required
+                >
+            </div>
+
+            <div class="form-group full-width">
+                <label for="description">Property Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    required
+                >{{ property.description }}</textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="image">Update Property Image</label>
+
+                {% if property.image %}
+                    <p>Current image:</p>
+                    <img
+                        src="{{ property.image.url }}"
+                        alt="{{ property.name }}"
+                        style="width: 180px; border-radius: 10px; margin-bottom: 10px;"
+                    >
+                {% endif %}
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+                <small>Leave empty to keep the current image.</small>
+            </div>
+
+            <div class="form-group full-width">
+                <button type="submit">Update Property</button>
+            </div>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}
+```

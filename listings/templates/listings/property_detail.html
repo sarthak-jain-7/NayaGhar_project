@@ -1,0 +1,169 @@
+{% extends 'listings/base.html' %}
+
+{% block title %}{{ property.name }} | NayaGhar{% endblock %}
+
+{% block content %}
+
+<section class="container detail-section">
+
+    <a href="{% url 'home' %}#properties" class="back-link">
+        ← Back to Properties
+    </a>
+
+    <div class="detail-layout">
+
+        <!-- PROPERTY DETAILS -->
+
+        <div class="detail-card">
+
+            {% if property.image %}
+            <img src="{{ property.image.url }}" alt="{{ property.name }}" class="detail-image">
+            {% else %}
+            <div class="detail-no-image">
+                Property Image Not Available
+            </div>
+            {% endif %}
+
+            <div class="detail-content">
+
+                <span class="property-type">
+                    {{ property.get_property_type_display }}
+                </span>
+
+                <h1>{{ property.name }}</h1>
+
+                <p class="property-location">
+                    📍 {{ property.locality }}, Pune
+                </p>
+
+                <div class="detail-price">
+                    ₹{{ property.rent }}
+                    <span>/ month</span>
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <h3>Property Overview</h3>
+
+                <div class="specification-grid">
+
+                    <div class="specification-item">
+                        <span>Available Beds</span>
+                        <strong>{{ property.available_beds }}</strong>
+                    </div>
+
+                    <div class="specification-item">
+                        <span>Gender Preference</span>
+                        <strong>{{ property.get_gender_preference_display }}</strong>
+                    </div>
+
+                    <div class="specification-item">
+                        <span>Food Availability</span>
+                        <strong>
+                            {% if property.food_available %}
+                            Available
+                            {% else %}
+                            Not Available
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="specification-item">
+                        <span>Property Type</span>
+                        <strong>{{ property.get_property_type_display }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="detail-divider"></div>
+
+                <h3>About This Property</h3>
+
+                <p class="detail-description">
+                    {{ property.description }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+
+        <aside class="enquiry-panel">
+
+            <span class="enquiry-label">
+                INTERESTED IN THIS PROPERTY?
+            </span>
+
+            <h2>Make an Enquiry</h2>
+
+            <p>
+                Contact the property owner to know more
+                and discuss availability.
+            </p>
+
+            {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="success-message">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% else %}
+
+            {% if user.is_authenticated %}
+            <p class="form-note">
+                Your enquiry will be linked to your account.
+            </p>
+            {% else %}
+            <p class="form-note">
+                Please login to submit an enquiry.
+            </p>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'submit_enquiry' property.id %}" class="enquiry-form">
+
+                {% csrf_token %}
+
+                <label for="name">Full Name</label>
+
+                <input type="text" id="name" name="name" placeholder="Enter your name"
+                    value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% endif %}"
+                    required>
+
+                <label for="phone">Phone Number</label>
+
+                <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}"
+                    maxlength="10" minlength="10" title="Enter a valid 10-digit Indian mobile number" required>
+
+                <label for="message">Your Message</label>
+
+                <textarea id="message" name="message" placeholder="I am interested in this property..."
+                    required></textarea>
+
+                <button type="submit" class="details-btn">
+                    Submit Enquiry →
+                </button>
+
+            </form>
+                       {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="details-btn">
+                Login to Enquire →
+            </a>
+            {% endif %}
+
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}
