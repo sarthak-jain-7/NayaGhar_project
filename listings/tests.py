@@ -56,12 +56,49 @@ class NayaGharAccessTests(TestCase):
             approval_status="PENDING",
         )
 
+        self.rejected_property = Property.objects.create(
+            owner=self.owner,
+            name="Rejected PG",
+            property_type="PG",
+            locality="Baner",
+            rent=7500,
+            gender_preference="ANY",
+            food_available=True,
+            available_beds=1,
+            description="Rejected test property",
+            is_active=True,
+            approval_status="REJECTED",
+        )
+
     def test_home_shows_only_approved_properties(self):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Test PG")
         self.assertNotContains(response, "Pending PG")
+        self.assertNotContains(response, "Rejected PG")
+
+    def test_properties_page_shows_only_approved_properties(self):
+        response = self.client.get(reverse("properties"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Test PG")
+        self.assertNotContains(response, "Pending PG")
+        self.assertNotContains(response, "Rejected PG")
+
+    def test_pending_property_detail_is_not_public(self):
+        response = self.client.get(
+            reverse("property_detail", args=[self.pending_property.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_rejected_property_detail_is_not_public(self):
+        response = self.client.get(
+            reverse("property_detail", args=[self.rejected_property.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
 
     def test_tenant_cannot_access_owner_dashboard(self):
         self.client.login(
